@@ -1,9 +1,9 @@
 <a href="https://l.ridemypark.com/app"><img src="/assets/readme/hero.svg" width="100%" alt="RideMyPark, made by riders for riders: skateparks, street spots, pumptracks, shops and contests on one map"></a>
 
 <p align="center">
-<a href="https://l.ridemypark.com/appstore"><img src="https://img.shields.io/badge/App_Store-0D96F6?style=for-the-badge&logo=app-store&logoColor=white" alt="Download on the App Store"></a>
-<a href="https://l.ridemypark.com/playstore"><img src="https://img.shields.io/badge/Google_Play-414141?style=for-the-badge&logo=google-play&logoColor=white" alt="Get it on Google Play"></a>
-<a href="https://l.ridemypark.com/website"><img src="https://img.shields.io/badge/ridemypark.com-289bd2?style=for-the-badge&logoColor=white" alt="ridemypark.com"></a>
+<a href="https://l.ridemypark.com/appstore"><img src="/assets/readme/btn-appstore.svg" height="56" alt="Download on the App Store"></a>&nbsp;
+<a href="https://l.ridemypark.com/playstore"><img src="/assets/readme/btn-googleplay.svg" height="56" alt="Get it on Google Play"></a>&nbsp;
+<a href="https://l.ridemypark.com/website"><img src="/assets/readme/btn-site.svg" height="56" alt="ridemypark.com"></a>
 </p>
 
 RideMyPark is the map of places to ride, for skate, BMX, roller and scooter. Skateparks, street spots, pumptracks, shops and events, each with photos, the list of modules, opening hours and reviews. Riders add the spots and keep them up to date, we check every change before it goes live.
@@ -25,9 +25,9 @@ The catalogue is open to read, no account and no API key needed.
 
 ## Ride with us
 
-[![Discord](https://img.shields.io/badge/Discord-5865F2?style=flat-square&logo=discord&logoColor=white)](https://l.ridemypark.com/discord)
-[![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://l.ridemypark.com/instagram)
-[![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://l.ridemypark.com/youtube)
-[![Facebook](https://img.shields.io/badge/Facebook-1877F2?style=flat-square&logo=facebook&logoColor=white)](https://l.ridemypark.com/facebook)
+<a href="https://l.ridemypark.com/discord"><img src="/assets/readme/btn-discord.svg" height="36" alt="Discord"></a>
+<a href="https://l.ridemypark.com/instagram"><img src="/assets/readme/btn-instagram.svg" height="36" alt="Instagram"></a>
+<a href="https://l.ridemypark.com/youtube"><img src="/assets/readme/btn-youtube.svg" height="36" alt="YouTube"></a>
+<a href="https://l.ridemypark.com/facebook"><img src="/assets/readme/btn-facebook.svg" height="36" alt="Facebook"></a>
 
 <sub>Most of our repositories are private for security reasons. If you want to work on RideMyPark with us, come say hi on Discord.</sub>

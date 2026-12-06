@@ -11,6 +11,7 @@ Every SVG is self-contained (images and font subsets inlined as data URIs),
 because GitHub serves README images through its proxy with no outside loads.
 """
 import base64
+import json
 import io
 import re
 from pathlib import Path
@@ -105,6 +106,7 @@ def hero():
     photo = Image.open(SRC / "02-AS-EN-02-map-card.jpg").crop((262, 1966, 1058, 2250)).resize((300, 107), Image.LANCZOS)
 
     D = 12  # loop length, s
+    SHIFT = 5  # start mid-loop: a still frame shows the map full
     pins = [  # x, y, colour
         (700, 120, SPOT), (772, 210, SPOT), (842, 92, SHOP), (905, 176, SPOT), (968, 252, EVENT),
         (1030, 110, SPOT), (1100, 200, SESSION), (1168, 128, SPOT), (1215, 238, SHOP), (742, 318, SPOT),
@@ -114,15 +116,15 @@ def hero():
     marks = []
     for k, i in enumerate(order):
         x, y, c = pins[i]
-        marks.append(pin(x, y, c, round(0.35 + k * 0.16, 2)))
-    clusters = cluster(660, 236, "10+", 0.5) + cluster(1240, 64, "7", 1.1) + cluster(812, 410, "10+", 1.6)
+        marks.append(pin(x, y, c, round(0.35 + k * 0.16 - SHIFT, 2)))
+    clusters = cluster(660, 236, "10+", 0.5 - SHIFT) + cluster(1240, 64, "7", 1.1 - SHIFT) + cluster(812, 410, "10+", 1.6 - SHIFT)
 
     # the selected spot: bigger orange pin, ring, then its card
     sel = (948, 372)
     ring = f'<circle class="ring" cx="{sel[0]}" cy="{sel[1]-28}" r="14" fill="none" stroke="{SESSION}" stroke-width="2"/>'
-    selpin = pin(sel[0], sel[1], SESSION, 2.5, big=True)
+    selpin = pin(sel[0], sel[1], SESSION, 2.5 - SHIFT, big=True)
     cx, cy, cw, ch = 990, 300, 262, 152
-    card = (f'<g class="card"><rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="14" fill="#fff" filter="url(#ds)"/>'
+    card = (f'<g class="card" style="animation-delay:{-SHIFT}s"><rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="14" fill="#fff" filter="url(#ds)"/>'
             f'<clipPath id="ph"><rect x="{cx+8}" y="{cy+8}" width="{cw-16}" height="82" rx="9"/></clipPath>'
             f'<image href="{jpg_uri(photo, 82)}" x="{cx+8}" y="{cy+8}" width="{cw-16}" height="88" preserveAspectRatio="xMidYMid slice" clip-path="url(#ph)"/>'
             f'<rect x="{cx+cw-56}" y="{cy+64}" width="40" height="18" rx="9" fill="#fff" opacity=".9"/><text x="{cx+cw-36}" y="{cy+77}" font-size="10.5" fill="{INK}" text-anchor="middle">2 km</text>'
@@ -143,31 +145,19 @@ def hero():
 
     # odometer counters
     counters, x = [], tx
-    LH = 34
-    for n, (value, label) in enumerate(STATS):
-        cols, cxp = [], x
-        for j, ch_ in enumerate(value):
-            if ch_.isdigit():
-                d = int(ch_)
-                strip = "".join(f'<text x="{cxp}" y="{406 + r*LH}" font-size="30" font-weight="900" fill="{INK}">{r % 10}</text>' for r in range(10 + d + 1))
-                delay = 0.6 + n * 0.25 + j * 0.06
-                cols.append(f'<g class="odo" style="--to:{-(10+d)*LH}px;animation-delay:{delay:.2f}s">{strip}</g>')
-                cxp += 18
-            else:
-                cols.append(f'<text x="{cxp}" y="406" font-size="30" font-weight="900" fill="{INK}">{ch_}</text>')
-                cxp += 8
-        counters.append(f'<g clip-path="url(#oc)">{"".join(cols)}</g><text x="{x}" y="430" font-size="13" font-weight="700" letter-spacing="1.4" fill="{SOFT}">{label.upper()}</text>')
-        x = cxp + 34
+    for value, label in STATS:
+        counters.append(f'<text x="{x}" y="406" font-size="30" font-weight="900" fill="{INK}">{value}</text><text x="{x}" y="430" font-size="13" font-weight="700" letter-spacing="1.4" fill="{SOFT}">{label.upper()}</text>')
+        x += len(value) * 17 + 50
 
     css = (lato("Made by riders,for riders.Skateparks, street spots, pumptracks, shops and contests,mapped by the riders who ride them.SPOTSRIDERSCITIESEGP 18 skateparkOpen5.0 (1) · SkateparkDirections2 km10+7")
            + f"text{{font-family:{SANS}}}"
            + f".pin{{animation:pin {D}s cubic-bezier(.3,1.5,.5,1) infinite both}}@keyframes pin{{0%,2%{{transform:translateY(-40px);opacity:0}}4%{{opacity:1}}8%,86%{{transform:translateY(0);opacity:1}}91%,100%{{transform:translateY(0);opacity:0}}}}"
            + f".sh{{transform-box:fill-box;transform-origin:center;animation:sh {D}s ease-out infinite both}}@keyframes sh{{0%,2%{{transform:scale(.2);opacity:0}}8%,86%{{transform:scale(1);opacity:.22}}91%,100%{{opacity:0}}}}"
            + f".pop{{transform-box:fill-box;transform-origin:center;animation:pop {D}s cubic-bezier(.3,1.5,.5,1) infinite both}}@keyframes pop{{0%,2%{{transform:scale(0);opacity:0}}7%,86%{{transform:scale(1);opacity:1}}91%,100%{{transform:scale(1);opacity:0}}}}"
-           + f".ring{{transform-box:fill-box;transform-origin:center;animation:ring 2s ease-out infinite;animation-delay:3.2s;opacity:0}}@keyframes ring{{0%{{transform:scale(.6);opacity:.9}}100%{{transform:scale(2.4);opacity:0}}}}"
+           + f".ring{{transform-box:fill-box;transform-origin:center;animation:ring 2s ease-out infinite;opacity:0}}@keyframes ring{{0%{{transform:scale(.6);opacity:.9}}100%{{transform:scale(2.4);opacity:0}}}}"
            + f".card{{transform-box:fill-box;transform-origin:0% 100%;animation:card {D}s cubic-bezier(.32,.72,0,1) infinite both}}@keyframes card{{0%,26%{{transform:translateY(16px) scale(.94);opacity:0}}31%,84%{{transform:none;opacity:1}}88%,100%{{transform:translateY(8px);opacity:0}}}}"
-           + ".odo{animation:odo 1.6s cubic-bezier(.2,.8,.2,1) both}@keyframes odo{from{transform:translateY(0)}to{transform:translateY(var(--to))}}"
-           + ".t1,.t2,.t3{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}.t2{animation-delay:.12s}.t3{animation-delay:.24s}@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}")
+           + ""
+           + "")
     defs = (f'<clipPath id="all"><rect width="{W}" height="{H}" rx="16"/></clipPath><clipPath id="oc"><rect x="0" y="378" width="{W}" height="38"/></clipPath>'
             f'<linearGradient id="fade"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".42" stop-color="#fff" stop-opacity=".9"/><stop offset=".55" stop-color="#fff" stop-opacity=".45"/><stop offset=".66" stop-color="#fff" stop-opacity="0"/></linearGradient>'
             f'<filter id="ds" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="{INK}" flood-opacity=".18"/></filter>')
@@ -195,12 +185,11 @@ def screens():
         img = Image.open(SRC / f"{name}.jpg").resize((w * 2, h * 2), Image.LANCZOS)
         x = x0 + i * (w + gap)
         parts.append(
-            f'<g class="in" style="animation-delay:{0.15 + i * 0.14:.2f}s"><g class="fl" style="animation-delay:{-i * 1.3:.1f}s">'
+            f'<g><g class="fl" style="animation-delay:{-i * 1.3:.1f}s">'
             f'<clipPath id="s{i}"><rect x="{x}" y="40" width="{w}" height="{h}" rx="20"/></clipPath>'
             f'<rect x="{x}" y="40" width="{w}" height="{h}" rx="20" fill="#e8f1f8" filter="url(#ds)"/>'
             f'<image href="{jpg_uri(img, 80)}" x="{x}" y="40" width="{w}" height="{h}" clip-path="url(#s{i})"/></g></g>')
-    css = (".in{animation:in .9s cubic-bezier(.2,.8,.2,1) both}@keyframes in{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}"
-           ".fl{animation:fl 6.5s ease-in-out infinite}@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}")
+    css = (".fl{animation:fl 6.5s ease-in-out infinite}@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}")
     defs = '<filter id="ds" x="-20%" y="-10%" width="140%" height="125%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0e1116" flood-opacity=".22"/></filter>'
     return doc(W, H, "The RideMyPark app: every spot on one map, see the spot before you ride it, every ramp, rail and ledge listed, filter by what you ride, contests and jams near you.", css, "".join(parts), defs)
 
@@ -221,6 +210,7 @@ def terminal():
     LH, top = 25, 96
     H = top + (len(out) + 1) * LH + 14
     D = 14
+    SH = 8  # start mid-loop: a still frame shows the full answer
     cw = 9.6  # monospace advance at 16px
     typing = 2.6
     ty = 76
@@ -241,13 +231,13 @@ def terminal():
     kf = []
     for i, l in enumerate(lines):
         s = float(re.search(r"--s:([\d.]+)%", l).group(1))
-        kf.append(f".o{i}{{animation:o{i} {D}s steps(1,end) infinite both}}@keyframes o{i}{{0%,{s:.2f}%{{opacity:0}}{s+0.01:.2f}%,92%{{opacity:1}}93%,100%{{opacity:0}}}}")
+        kf.append(f".o{i}{{animation:o{i} {D}s steps(1,end) -{SH}s infinite both}}@keyframes o{i}{{0%,{s:.2f}%{{opacity:0}}{s+0.01:.2f}%,92%{{opacity:1}}93%,100%{{opacity:0}}}}")
         lines[i] = l.replace('class="o"', f'class="o{i}"')
     tw = len(cmd) * cw
     t0, t1 = 0.6 / D * 100, (0.6 + typing) / D * 100
     css = (f"text{{font-family:{MONO};font-size:16px}}"
-           + f".ty{{animation:ty {D}s steps({len(cmd)},end) infinite both}}@keyframes ty{{0%,{t0:.2f}%{{width:0}}{t1:.2f}%,92%{{width:{tw:.0f}px}}93%,100%{{width:0}}}}"
-           + f".cur{{animation:cur {D}s steps({len(cmd)},end) infinite both,bl 1s steps(1) infinite}}@keyframes cur{{0%,{t0:.2f}%{{transform:translateX(0)}}{t1:.2f}%,92%{{transform:translateX({tw:.0f}px)}}93%,100%{{transform:translateX(0)}}}}"
+           + f".ty{{animation:ty {D}s steps({len(cmd)},end) -{SH}s infinite both}}@keyframes ty{{0%,{t0:.2f}%{{width:0}}{t1:.2f}%,92%{{width:{tw:.0f}px}}93%,100%{{width:0}}}}"
+           + f".cur{{animation:cur {D}s steps({len(cmd)},end) -{SH}s infinite both,bl 1s steps(1) infinite}}@keyframes cur{{0%,{t0:.2f}%{{transform:translateX(0)}}{t1:.2f}%,92%{{transform:translateX({tw:.0f}px)}}93%,100%{{transform:translateX(0)}}}}"
            + "@keyframes bl{50%{opacity:0}}"
            + "".join(kf))
     defs = f'<clipPath id="tc"><rect class="ty" x="66" y="{ty-20}" width="0" height="28"/></clipPath><clipPath id="win"><rect width="{W}" height="{H}" rx="14"/></clipPath>'
@@ -261,8 +251,56 @@ def terminal():
     return doc(W, H, f"$ {cmd}: the RideMyPark CLI lists the skateparks of Bordeaux.", css, body, defs)
 
 
+# --------------------------------------------------------------------------
+# buttons: stores, site and socials, drawn here instead of shields.io
+# (icons from simple-icons, CC0, in assets/readme/src/icons.json)
+# --------------------------------------------------------------------------
+ICONS = json.loads((SRC / "icons.json").read_text())
+
+
+def icon(name, x, y, size, fill="#fff"):
+    return f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="0 0 24 24" fill="{fill}"><path d="{ICONS[name]}"/></svg>'
+
+
+def store(name, small, big, w):
+    H = 56
+    body = (f'<rect x=".5" y=".5" width="{w-1}" height="{H-1}" rx="12" fill="#0e1116" stroke="#3d444d"/>'
+            + icon(name, 16, 14, 28)
+            + f'<text x="54" y="24" font-size="11" font-weight="700" letter-spacing=".3" fill="#c9ced6">{esc(small)}</text>'
+            + f'<text x="54" y="44" font-size="20" font-weight="900" fill="#fff">{esc(big)}</text>')
+    return doc(w, H, f"{small} {big}", lato(small + big) + f"text{{font-family:{SANS}}}", body)
+
+
+def site():
+    w, H = 214, 56
+    mark = f'<svg x="14" y="12" width="34" height="32" viewBox="174 300 640 416" fill="#fff">{MARK}</svg>'
+    body = (f'<rect width="{w}" height="{H}" rx="12" fill="{SPOT}"/>{mark}'
+            f'<text x="56" y="24" font-size="11" font-weight="700" letter-spacing=".3" fill="#e3f3fb">On the web</text>'
+            f'<text x="56" y="44" font-size="20" font-weight="900" fill="#fff">ridemypark.com</text>')
+    return doc(w, H, "ridemypark.com", lato("On the webridemypark.com") + f"text{{font-family:{SANS}}}", body)
+
+
+def social(name, label, colour):
+    H = 36
+    w = 44 + round(len(label) * 8.2) + 14
+    body = (f'<rect width="{w}" height="{H}" rx="18" fill="{colour}"/>' + icon(name, 14, 9, 18)
+            + f'<text x="42" y="23.5" font-size="14" font-weight="700" fill="#fff">{esc(label)}</text>')
+    return doc(w, H, label, lato(label) + f"text{{font-family:{SANS}}}", body)
+
+
+BUTTONS = {
+    "btn-appstore": lambda: store("apple", "Download on the", "App Store", 196),
+    "btn-googleplay": lambda: store("googleplay", "GET IT ON", "Google Play", 206),
+    "btn-site": site,
+    "btn-discord": lambda: social("discord", "Discord", "#5865F2"),
+    "btn-instagram": lambda: social("instagram", "Instagram", "#E1306C"),
+    "btn-youtube": lambda: social("youtube", "YouTube", "#FF0000"),
+    "btn-facebook": lambda: social("facebook", "Facebook", "#0866FF"),
+}
+
+
 if __name__ == "__main__":
-    for name, fn in (("hero", hero), ("screens", screens), ("terminal", terminal)):
+    for name, fn in (("hero", hero), ("screens", screens), ("terminal", terminal), *BUTTONS.items()):
         p = OUT / f"{name}.svg"
         p.write_text(fn())
         print(f"{p.relative_to(ROOT)}  {p.stat().st_size // 1024} KB")
