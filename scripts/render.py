@@ -29,8 +29,9 @@ INK, TEXT, SOFT, LINE = "#242526", "#4d5157", "#7b8087", "#d9dde3"
 SPOT, SHOP, SESSION, EVENT = "#289bd2", "#40c814", "#ee682a", "#b132ce"
 BLUE = "#1d7fb3"  # spot blue dark enough for text
 
-# Public counters of ridemypark.com (get_platform_stats), 2026-12-06
-STATS = [("31,677", "spots"), ("16,769", "riders"), ("8,740", "cities")]
+# Rounded floors of the public counters (get_platform_stats: 31,677 / 16,769 / 8,740 on 2026-12-06).
+# Static on purpose: raise a floor by hand when the real number is far past it.
+STATS = [("30,000+", "spots"), ("16,000+", "riders"), ("8,500+", "cities")]
 
 SANS = "Lato, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
@@ -147,7 +148,7 @@ def hero():
     counters, x = [], tx
     for value, label in STATS:
         counters.append(f'<text x="{x}" y="406" font-size="30" font-weight="900" fill="{INK}">{value}</text><text x="{x}" y="430" font-size="13" font-weight="700" letter-spacing="1.4" fill="{SOFT}">{label.upper()}</text>')
-        x += len(value) * 17 + 50
+        x += len(value) * 17 + 44
 
     css = (lato("Made by riders,for riders.Skateparks, street spots, pumptracks, shops and contests,mapped by the riders who ride them.SPOTSRIDERSCITIESEGP 18 skateparkOpen5.0 (1) · SkateparkDirections2 km10+7")
            + f"text{{font-family:{SANS}}}"
